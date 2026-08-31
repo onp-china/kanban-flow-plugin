@@ -1,0 +1,10 @@
+name: kanban-flow
+version: 0.1.0
+description: "Visualize Kanban dependencies and animate only successful task-to-task comments, without modifying Hermes core."
+author: community
+platforms:
+  - linux
+  - macos
+  - windows
+hooks:
+  - post_tool_call

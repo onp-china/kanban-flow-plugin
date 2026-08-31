@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out plugin
+        uses: actions/checkout@v4
+      - name: Check out clean Hermes core
+        uses: actions/checkout@v4
+        with:
+          repository: NousResearch/hermes-agent
+          path: .hermes-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python tests against clean core
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.hermes-core
+          HERMES_DELEGATED_CHILD_CONTEXT: ""
+        run: uv run --project .hermes-core --with pytest python -m pytest tests -q
+      - name: Desktop plugin behavior tests
+        run: node --experimental-vm-modules --test tests/flow-model.test.mjs
